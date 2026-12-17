@@ -10,7 +10,14 @@ export interface ChangeEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
-    {
+  {
+    version: '1.0.5',
+    date: '2026-12-17',
+    changes: [
+      { type: 'UI', text: 'Fixed bug in Cocktail Builder import'}
+    ]
+  },
+  {
     version: '1.0.4',
     date: '2026-11-17',
     changes: [
