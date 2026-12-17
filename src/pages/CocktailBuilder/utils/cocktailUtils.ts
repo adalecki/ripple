@@ -1,6 +1,7 @@
 import { utils, writeFile } from 'xlsx';
 import { Plate, PlateSize } from '../../../classes/PlateClass';
 import { Pattern } from '../../../classes/PatternClass';
+import { generateId } from '../../../utils/designUtils';
 import { formatWellBlock, getWellFromBarcodeAndId, getWellIdsFromRange, TransferStepExport } from '../../../utils/plateUtils';
 import { Cocktail } from '../types/cocktailTypes';
 
@@ -163,7 +164,8 @@ export function buildDesignFromInputData(
 ): { recipes: Pattern[]; previewPlate: Plate; srcPlates: Plate[]; cocktails: Cocktail[] } {
   const previewPlate = new Plate({ barcode: 'PREVIEW', plateSize: dstPlateSize });
 
-  const recipes = inputData.Recipes.map(patternRow => {
+  const recipes: Pattern[] = [];
+  for (const patternRow of inputData.Recipes) {
     const row = patternRow as { [key: string]: any };
     const volumes: (number | null)[] = [];
     for (let i = 1; i <= MAX_RECIPE_SLOTS; i++) {
@@ -172,6 +174,7 @@ export function buildDesignFromInputData(
     }
     while (volumes.length > 0 && volumes[volumes.length - 1] == null) volumes.pop();
     const recipe = new Pattern({
+      id: generateId(recipes),
       name: patternRow.Name,
       type: 'Recipe',
       replicates: patternRow.Replicates,
@@ -188,8 +191,8 @@ export function buildDesignFromInputData(
       previewPlate.applyPattern(wellBlock, recipe);
       recipe.locations.push(wellBlock);
     }
-    return recipe;
-  });
+    recipes.push(recipe);
+  }
 
   const srcPlates: Plate[] = [];
   for (const row of inputData.SourceLayout) {

@@ -314,7 +314,6 @@ function CocktailBuilder() {
     if (importErrors.length > 0) return;
 
     const design = buildDesignFromInputData(inputData, dstPlateSize, srcPlateSize);
-    console.log(design);
     setRecipes(design.recipes);
     setPreviewPlate(design.previewPlate);
     setSrcPlates(design.srcPlates);

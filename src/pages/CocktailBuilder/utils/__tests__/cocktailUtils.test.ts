@@ -165,6 +165,13 @@ describe('buildDesignFromInputData', () => {
     expect(clipped.previewPlate.rows).toBe(8);
     expect(clipped.recipes[0].locations[0]).toBe('A01:H04');
   });
+
+  test('imported recipes get unique ids even when built within the same millisecond, so the sidebar can tell them apart', () => {
+    const nowSpy = jest.spyOn(Date, 'now').mockReturnValue(1000);
+    const frozen = buildDesignFromInputData(example, '384', '384');
+    nowSpy.mockRestore();
+    expect(new Set(frozen.recipes.map(r => r.id)).size).toBe(frozen.recipes.length);
+  });
 });
 
 describe('workbook round trip', () => {
